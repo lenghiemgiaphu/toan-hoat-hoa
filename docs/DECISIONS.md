@@ -11,5 +11,8 @@
 | ADR-008 | 2026-11-24 | Mọi lần thử đều ghi vào bảng `attempts` | Phục vụ Giai đoạn 5 | Chủ dự án + Điều phối |
 | ADR-009 | 2026-11-24 | Chữ tiếng Việt dùng `Text(font=...)`; `MathTex` chỉ chứa toán thuần | Giảm lỗi LaTeX | Chủ dự án + Điều phối |
 | ADR-010 | 2026-11-24 | Giao diện tiếng Việt; chưa làm: đa ngôn ngữ, thanh toán, app mobile, upload ảnh đề | — | Chủ dự án + Điều phối |
+| ADR-011 | 2026-11-24 | Nghiệm thu G1 theo B→A: code trước, đánh dấu CHƯA KIỂM CHỨNG, chủ dự án chạy Docker gửi log; ghim Manim sau lần build thành công đầu tiên | Môi trường Worker không có Manim/Docker/mạng | Điều phối (chủ dự án xác nhận)
+| ADR-012 | 2026-11-24 | Font Be Vietnam Pro commit trong pipeline/fonts/ kèm OFL.txt | Build lặp lại được, không phụ thuộc mạng | Điều phối
+| ADR-013 | 2026-11-24 | Tên biến duy nhất MODAL_RUN_URL (URL đầy đủ endpoint /run); API_CONTRACT dùng {MODAL_RUN_URL} | Hết lệch tên | Điều phối
 
 Danh sách phụ thuộc đã duyệt, ví dụ: Next.js, Tailwind, shadcn/ui, Zod, vitest, Supabase JS, lucide-react.
