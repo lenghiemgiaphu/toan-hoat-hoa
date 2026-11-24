@@ -63,3 +63,16 @@ toan-hoat-hoa/
 
 > [!IMPORTANT]
 > Đổi enum này = cần **ESCALATION PACKET** (mục 2.3), vì ảnh hưởng DB, worker và UI cùng lúc.
+
+
+### 3.5 Biến môi trường và ai giữ khoá
+
+| Biến | Nơi đặt | Ghi chú |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL`,<br>`NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel + local | Công khai được (RLS bảo vệ) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Modal secret + Vercel (chỉ server) | **Tuyệt đối không** đưa vào code client hay commit |
+| `ANTHROPIC_API_KEY` | Modal secret | Chỉ worker; đặt giới hạn chi tiêu trong Anthropic Console |
+| `CLAUDE_MODEL_CODEGEN`,<br>`CLAUDE_MODEL_VISION`,<br>`CLAUDE_MODEL_LIGHT` | Modal secret | Đổi model không cần sửa code |
+| `WORKER_SHARED_TOKEN`,<br>`MODAL_RUN_URL` | Vercel (server) + Modal | Xác thực Next.js → Modal |
+| `DAILY_BUDGET_USD` | Modal secret | Kill switch: tổng `cost_usd` trong ngày vượt ngưỡng thì từ chối job mới |
+````[cite: 1]
