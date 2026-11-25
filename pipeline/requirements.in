@@ -1,0 +1,8 @@
+# CHƯA GHIM theo ESC-G1-01 / ADR-011: lần build thành công đầu tiên xong thì chạy
+#   docker run --rm toan-pipeline pip freeze > pipeline/requirements.txt
+# Dockerfile tự ưu tiên requirements.txt nếu file đó tồn tại.
+manim
+edge-tts
+sympy
+numpy
+pytest
