@@ -1,7 +1,7 @@
 # STATE.md
-- Giai đoạn hiện tại: G1 xong có điều kiện (chờ kiểm bản ghim); chuẩn bị G2
-- G0: chưa xác nhận (giới hạn chi tiêu Anthropic, secret scanning, đăng nhập 4 dịch vụ)
-- Đang làm: đóng G1, chuẩn bị prompt G2, rà soát Migration 001
+- Giai đoạn hiện tại: G1 xong (đóng sau khi kiểm bản ghim); chuẩn bị G2 và G4a song song
+- G0: xong (chủ dự án xác nhận 27/11)
+- Đang làm: mở Worker-DB (G4a) và Worker-Pipeline (G2)
 - ESC còn mở: (không)
 - Commit mới nhất: [điền sau bước 2]
 - Cập nhật lần cuối: 2026-11-27
