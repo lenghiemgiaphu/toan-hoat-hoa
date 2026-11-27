@@ -1,7 +1,13 @@
+# PROJECT_BRIEF: Toán Hoạt Họa
+
+Tài liệu nền cho mọi Worker. Nhật ký quyết định đầy đủ và mới nhất nằm ở `docs/DECISIONS.md`; nếu hai file khác nhau thì `DECISIONS.md` thắng.
+
 ## 1. Tóm tắt dự án và các quyết định đã chốt
 
 - **Sản phẩm:** Học sinh nhập đề toán bằng tiếng Việt → hệ thống sinh video hoạt họa kiểu 3Blue1Brown (Manim) có lời thuyết minh tiếng Việt → học sinh/thầy cô chấm điểm theo rubric.
 - **Mục tiêu 1–2 tháng tới:** Website chạy thật, có đăng nhập, tạo job, xem tiến độ trực tiếp, xem video, chấm rubric; pipeline có tự sửa lỗi + thư viện cảnh + kiểm tra bố cục + kiểm tra thị giác + kiểm tra toán.
+
+Các quyết định nền (ADR-001 đến ADR-010). Quyết định về sau (ADR-011 trở đi) xem `docs/DECISIONS.md`.
 
 | Mã | Ngày | Quyết định | Lý do | Ai quyết |
 |----|------|-----------|-------|----------|
@@ -15,13 +21,6 @@
 | ADR-008 | 2026-11-24 | Mọi lần thử đều ghi vào bảng `attempts` | Phục vụ Giai đoạn 5 | Chủ dự án + Điều phối |
 | ADR-009 | 2026-11-24 | Chữ tiếng Việt dùng `Text(font=...)`; `MathTex` chỉ chứa toán thuần | Giảm lỗi LaTeX | Chủ dự án + Điều phối |
 | ADR-010 | 2026-11-24 | Giao diện tiếng Việt; chưa làm: đa ngôn ngữ, thanh toán, app mobile, upload ảnh đề | — | Chủ dự án + Điều phối |
-| ADR-011 | 2026-11-24 | Nghiệm thu G1 theo B→A: code trước, đánh dấu CHƯA KIỂM CHỨNG, chủ dự án chạy Docker gửi log; ghim Manim sau lần build thành công đầu tiên | Môi trường Worker không có Manim/Docker/mạng | Điều phối (chủ dự án xác nhận)
-| ADR-012 | 2026-11-24 | Font Be Vietnam Pro commit trong pipeline/fonts/ kèm OFL.txt | Build lặp lại được, không phụ thuộc mạng | Điều phối
-| ADR-013 | 2026-11-24 | Tên biến duy nhất MODAL_RUN_URL (URL đầy đủ endpoint /run); API_CONTRACT dùng {MODAL_RUN_URL} | Hết lệch tên | Điều phối|
-| ADR-014 | 2026-11-25 | VnScene giữ API duration=/checkpoint(t)/at()/end_at(); checkpoint() không tham số chỉ kiểm bố cục; prompt CODEGEN G2 cập nhật theo | Worker-Pipeline đã dựng, tốt hơn bản sổ tay | Điều phối |
-| ADR-015 | Ghim Manim CE 0.22.1, edge-tts 7.3.1, Python 3.11 theo pipeline/requirements.txt | Điều phối |
-| ADR-016 | render_scene nhận factory, Scene tạo bên trong tempconfig; TTS_WORDS_PER_SEC lấy theo đo thực | Worker-Pipeline (báo cáo G1-4) |
-
 
 ### 1.1 Cấu trúc repo (monorepo)
 
@@ -69,17 +68,15 @@ toan-hoat-hoa/
 | `failed` | `—` | Không tạo được video (kèm lý do dễ hiểu) |
 
 > [!IMPORTANT]
-> Đổi enum này = cần **ESCALATION PACKET** (mục 2.3), vì ảnh hưởng DB, worker và UI cùng lúc.
+> Đổi enum này cần **ESCALATION PACKET** (Khối giao tiếp chung, quy tắc 2), vì ảnh hưởng DB, worker và UI cùng lúc.
 
-
-### 3.5 Biến môi trường và ai giữ khoá
+## 2. Biến môi trường và ai giữ khoá
 
 | Biến | Nơi đặt | Ghi chú |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL`,<br>`NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel + local | Công khai được (RLS bảo vệ) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel + local | Công khai được (RLS bảo vệ) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Modal secret + Vercel (chỉ server) | **Tuyệt đối không** đưa vào code client hay commit |
 | `ANTHROPIC_API_KEY` | Modal secret | Chỉ worker; đặt giới hạn chi tiêu trong Anthropic Console |
-| `CLAUDE_MODEL_CODEGEN`,<br>`CLAUDE_MODEL_VISION`,<br>`CLAUDE_MODEL_LIGHT` | Modal secret | Đổi model không cần sửa code |
-| `WORKER_SHARED_TOKEN`,<br>`MODAL_RUN_URL` | Vercel (server) + Modal | Xác thực Next.js → Modal |
+| `CLAUDE_MODEL_CODEGEN`, `CLAUDE_MODEL_VISION`, `CLAUDE_MODEL_LIGHT` | Modal secret | Đổi model không cần sửa code |
+| `WORKER_SHARED_TOKEN`, `MODAL_RUN_URL` | Vercel (server) + Modal | Xác thực Next.js → Modal. `MODAL_RUN_URL` là URL đầy đủ của endpoint `/run` (ADR-013) |
 | `DAILY_BUDGET_USD` | Modal secret | Kill switch: tổng `cost_usd` trong ngày vượt ngưỡng thì từ chối job mới |
-````[cite: 1]
