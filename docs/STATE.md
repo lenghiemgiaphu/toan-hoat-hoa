@@ -13,4 +13,4 @@
 
 26/11/2026: G1 chờ G1-5; nợ kỹ thuật: Dockerfile thừa gói LaTeX (G4c), tách requirements-dev, render chưa đo trên Modal, test vượt khung chưa bắt chữ chồng chữ (G3 lint lo).
 
-27/11/2026: G1 Xong
+27/11/2026: G1 đã đóng, G2 đang ở bước ESC-G2-1
