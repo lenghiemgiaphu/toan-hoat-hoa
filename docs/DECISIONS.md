@@ -15,7 +15,7 @@
 | ADR-012 | 2026-11-24 | Font Be Vietnam Pro commit trong pipeline/fonts/ kèm OFL.txt | Build lặp lại được, không phụ thuộc mạng | Điều phối |
 | ADR-013 | 2026-11-24 | Tên biến duy nhất MODAL_RUN_URL (URL đầy đủ endpoint /run); API_CONTRACT dùng {MODAL_RUN_URL} | Hết lệch tên | Điều phối |
 | ADR-014 | 2026-11-25 | VnScene giữ API duration=/checkpoint(t)/at()/end_at(); checkpoint() không tham số chỉ kiểm bố cục; prompt CODEGEN G2 cập nhật theo | Worker-Pipeline đã dựng, tốt hơn bản sổ tay | Điều phối |
-| ADR-015 | Ghim Manim CE 0.22.1, edge-tts 7.3.1, Python 3.11 theo pipeline/requirements.txt | Điều phối |
-| ADR-016 | render_scene nhận factory, Scene tạo bên trong tempconfig; TTS_WORDS_PER_SEC lấy theo đo thực | Worker-Pipeline (báo cáo G1-4) |
+| ADR-015 | 2026-11-26 | Ghim Manim CE 0.22.1, edge-tts 7.3.1, Python 3.11 theo pipeline/requirements.txt | | Điều phối |
+| ADR-016 | 2026-11-26 | render_scene nhận factory, Scene tạo bên trong tempconfig; TTS_WORDS_PER_SEC lấy theo đo thực | | Worker-Pipeline (báo cáo G1-4) |
 
 Danh sách phụ thuộc đã duyệt, ví dụ: Next.js, Tailwind, shadcn/ui, Zod, vitest, Supabase JS, lucide-react.
