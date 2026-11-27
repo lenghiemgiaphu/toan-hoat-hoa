@@ -29,8 +29,11 @@ Nhật ký quyết định (ADR) của dự án Toán Hoạt Họa. Chỉ chủ 
 | ADR-023 | 2026-11-27 | Bổ sung ADR-019: vượt trần 5 job/24h trả mã `TOO_MANY_ATTEMPTS` (HTTP 429), tách khỏi `DAILY_LIMIT_REACHED` (đủ 2 job không-failed). Admin chấm đánh giá bị từ chối với `EVALUATION_NOT_ALLOWED` (403). | Huy hiệu "còn lượt" không thể mâu thuẫn với lỗi nhận được | Điều phối |
 | ADR-024 | 2026-11-27 | Mỗi lúc chỉ làm việc với một Worker. Thứ tự mặc định: G2 → G3 → G4a → G4b → G4c. Lịch 8 tuần ở Sổ tay mục 9 hết hiệu lực, Điều phối lập lại khi có số giờ thực. | Một chủ dự án, 10 giờ/tuần, mỗi Worker thêm một luồng chuyển tin và review | Chủ dự án |
 
+
+
 ## Danh sách phụ thuộc đã duyệt
 
 - **Web (`apps/web`):** Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, lucide-react, Zod, vitest, Supabase JS (gồm gói SSR cho Next.js).
 - **Pipeline (Python):** các gói trong `pipeline/requirements.txt` (ADR-015): manim, edge-tts, sympy, numpy, pytest và các phụ thuộc gián tiếp đã ghim.
 - Mọi phụ thuộc ngoài danh sách này cần **ESCALATION PACKET** trước khi thêm.
+- jsonschema
