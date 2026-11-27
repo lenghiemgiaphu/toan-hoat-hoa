@@ -1,9 +1,10 @@
 # STATE.md
-- Giai đoạn hiện tại: G0 (đang làm)
-- Đang làm: tạo repo, docs
+- Giai đoạn hiện tại: G1 xong có điều kiện (chờ kiểm bản ghim); chuẩn bị G2
+- G0: chưa xác nhận (giới hạn chi tiêu Anthropic, secret scanning, đăng nhập 4 dịch vụ)
+- Đang làm: đóng G1, chuẩn bị prompt G2, rà soát Migration 001
 - ESC còn mở: (không)
-- Commit mới nhất: [điền]
-- Cập nhật lần cuối: 2026-11-24
+- Commit mới nhất: [điền sau bước 2]
+- Cập nhật lần cuối: 2026-11-27
 
 
 25/11/2026: G1 đã có code, chờ nghiệm thu bằng Docker.
