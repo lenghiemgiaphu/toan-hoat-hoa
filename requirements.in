@@ -6,3 +6,4 @@ edge-tts
 sympy
 numpy
 pytest
+jsonschema

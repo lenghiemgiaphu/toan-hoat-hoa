@@ -67,14 +67,14 @@ def run_example(spec: ExampleSpec, scene_classes: Sequence[type], *, qualities: 
                 f"audio {au['audio_s']:.2f}s | lệch {diff:.2f}s {'OK' if ok else 'QUÁ DUNG SAI'}")
         final = media.concat_scenes(av_paths, qdir / "final.mp4")
         total = media.probe_duration(final)
-        in_range = cfg.EXAMPLE_MIN_S <= total <= cfg.EXAMPLE_MAX_S
+        in_range = cfg.VIDEO_MIN_S <= total <= cfg.VIDEO_MAX_S  # ADR-007/027: 45-60 s
         report["ok"] &= in_range
         frame = media.extract_frame(final, min(1.5, total / 2), qdir / "frame_title.png")
         report["qualities"][q] = {
             "final": str(final), "frame": str(frame), "total_s": round(total, 3),
-            "total_in_40_60s": in_range, "total_render_s": round(sum(s["render_s"] for s in scenes_rep), 2),
+            "total_in_range": in_range, "range_s": [cfg.VIDEO_MIN_S, cfg.VIDEO_MAX_S], "total_render_s": round(sum(s["render_s"] for s in scenes_rep), 2),
             "scenes": scenes_rep,
         }
-        log(f"  [{q}] tổng {total:.1f}s ({'trong' if in_range else 'NGOÀI'} 40-60s) -> {final}")
+        log(f"  [{q}] tổng {total:.1f}s ({'trong' if in_range else 'NGOÀI'} {cfg.VIDEO_MIN_S:g}-{cfg.VIDEO_MAX_S:g}s) -> {final}")
     (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report

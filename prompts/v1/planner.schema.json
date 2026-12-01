@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "grade_level", "refusal", "scenes"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "grade_level": { "type": "string", "enum": ["8-9", "10-12", "advanced"] },
+    "refusal": { "type": ["string", "null"], "maxLength": 300 },
+    "scenes": {
+      "type": "array", "minItems": 0, "maxItems": 5,
+      "items": { "$ref": "#/$defs/Scene" }
+    }
+  },
+  "$defs": {
+    "Scene": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "goal", "template", "params", "narration_spoken", "on_screen", "claims"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^scene_[1-5]$" },
+        "goal": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "template": { "type": ["string", "null"], "maxLength": 64 },
+        "params": { "type": "object", "additionalProperties": true },
+        "narration_spoken": { "type": "string", "minLength": 20, "maxLength": 450 },
+        "on_screen": {
+          "type": "array", "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["kind", "content"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["title", "text", "math"] },
+              "content": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          }
+        },
+        "claims": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/Claim" } }
+      }
+    },
+    "Claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "check"],
+      "properties": {
+        "statement": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "check": {
+          "type": "object", "additionalProperties": false, "required": ["type"],
+          "properties": {
+            "type": { "type": "string", "enum": ["sympy_equal", "numeric", "none"] },
+            "lhs": { "type": "string", "maxLength": 200 },
+            "rhs": { "type": "string", "maxLength": 200 },
+            "tolerance": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

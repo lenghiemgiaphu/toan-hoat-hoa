@@ -46,7 +46,7 @@ def fake_render(factory, quality, media_dir, name):
     return FakeResult(out, 0.5, scene)
 
 
-# ~12 từ/cảnh -> ước lượng khoảng 3,3 giây/cảnh; dùng 12 cảnh để tổng nằm trong 40-60 giây
+# 14 từ/cảnh -> ước lượng 14/3,0 = 4,7 giây/cảnh; dùng 12 cảnh để tổng nằm trong 45-60 giây
 def spec_with(n_scenes, words):
     text = " ".join(["từ"] * words)
     return ExampleSpec("fake", "fake", "Giả", "hoaimy",
@@ -61,7 +61,7 @@ def test_run_example_no_tts_end_to_end(tmp_path):
     assert rep["ok"] is True
     assert len(q["scenes"]) == 12 and all(s["sync_ok"] for s in q["scenes"])
     assert Path(q["final"]).exists() and Path(q["frame"]).exists()
-    assert 40 <= q["total_s"] <= 60
+    assert 45 <= q["total_s"] <= 60 and q["total_in_range"] is True
     saved = json.loads((tmp_path / "fake" / "report.json").read_text(encoding="utf-8"))
     assert saved["qualities"]["480p"]["total_render_s"] == pytest.approx(6.0)
 
@@ -78,7 +78,9 @@ def test_run_example_flags_total_out_of_range(tmp_path):
     spec = spec_with(2, 14)
     rep = run_example(spec, [make_cls()] * 2, qualities=["480p"], out_dir=tmp_path,
                       provider=None, render_fn=fake_render, log=lambda s: None)
-    assert rep["qualities"]["480p"]["total_in_40_60s"] is False and rep["ok"] is False
+    q = rep["qualities"]["480p"]
+    assert q["total_in_range"] is False and rep["ok"] is False
+    assert q["range_s"] == [45.0, 60.0] and "total_in_40_60s" not in q
 
 
 def test_run_example_uses_provider_when_given(tmp_path):
@@ -88,7 +90,7 @@ def test_run_example_uses_provider_when_given(tmp_path):
 
         def synthesize(self, text, out_path, voice=None):
             self.calls.append((text, voice))
-            media.make_silence(3.5, out_path)
+            media.make_silence(4.0, out_path)  # 12 x 4,0 = 48 s, trong khoảng 45-60 s
             return media.probe_duration(out_path)
 
     prov = FakeProvider()

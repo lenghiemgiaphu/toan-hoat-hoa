@@ -89,3 +89,38 @@ AUDIO_SAMPLE_RATE = 24000
 VIDEO_CRF = 20
 VIDEO_PRESET = "veryfast"
 FFMPEG_LOGLEVEL = "error"
+
+# =====================================================================
+# G2 (ESC-G2-1, ADR-025..028). Mọi ngưỡng của pipeline LLM đặt ở đây.
+# =====================================================================
+
+# ---- Cổng thời lượng (ADR-027). Cổng cứng là TỔNG audio_s đo thật sau TTS ----
+VIDEO_MIN_S = 45.0               # ADR-007: dưới mức này là video quá ngắn
+VIDEO_MAX_S = 60.0               # ADR-007: trần của FILE CUỐI; chỉ ghi nhận và cảnh báo (ADR-027)
+AUDIO_MAX_S = 59.0               # ADR-027: trần TẠM của tổng audio_s. File 720p hiện dài hơn tổng cảnh
+                                 # 0,84-0,89 s (đã sửa ở media.mux_scene, chờ kiểm trong Docker), nên chừa biên.
+AUDIO_PAD_FLOOR_S = 43.0         # [43; 45): thêm khoảng lặng, không gọi LLM
+PAD_MAX_PER_SCENE_S = 0.5
+PAD_MAX_TOTAL_S = 2.0
+
+# ---- Số từ lời thoại (ADR-020, S2). Chỉ là CẢNH BÁO trừ khi vượt biên rộng ----
+SCENE_WORDS_MIN, SCENE_WORDS_MAX = 25, 45
+TOTAL_WORDS_MIN, TOTAL_WORDS_MAX = 150, 165
+SCENE_WORDS_HARD_MIN, SCENE_WORDS_HARD_MAX = 15, 60      # ngoài khoảng này: trả lại Planner
+TOTAL_WORDS_HARD_MIN, TOTAL_WORDS_HARD_MAX = 130, 180
+
+# ---- Planner ----
+PLANNER_MAX_CALLS = 3            # S3: tổng số lần gọi Planner mỗi job (ngữ nghĩa + audio gate)
+SCRIPT_MIN_SCENES, SCRIPT_MAX_SCENES = 4, 5
+SCRIPT_SCHEMA_VERSION = 1        # ADR-025: pipeline thêm vào script_json khi lưu
+PROMPT_MIN_CHARS = 5             # khớp CHECK của DB (Q6)
+MAX_PROMPT_CHARS = 500
+PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "v1")
+PROMPTS_DIR = PACKAGE_DIR / "prompts"
+# Trong image Docker (context = pipeline/) thư mục eval/ không có sẵn: mount vào /app/eval hoặc đặt DEV_PROMPTS_PATH.
+DEV_PROMPTS_PATH = Path(os.environ.get("DEV_PROMPTS_PATH", PACKAGE_DIR.parent / "eval" / "dev_prompts.jsonl"))
+
+# ---- Sandbox (ADR-026, AST-10) ----
+SANDBOX_MAX_CODE_LINES = 250
+SANDBOX_MAX_CODE_BYTES = 12 * 1024
+AUDIO_GATE_MAX_REPLANS = 1       # §C bước 2: hỏi lại Planner đúng 1 lần vì thời lượng (nằm trong PLANNER_MAX_CALLS)

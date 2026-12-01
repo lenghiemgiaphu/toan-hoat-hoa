@@ -56,15 +56,21 @@ def make_silence(duration_s: float, out_path: str | Path) -> Path:
 
 def mux_scene(video: str | Path, audio: str | Path, out: str | Path) -> Path:
     """Ghép audio vào video. Độ dài kết quả = độ dài video:
-    audio ngắn hơn thì được đệm im lặng, dài hơn thì bị cắt."""
+    audio ngắn hơn thì được đệm im lặng, dài hơn thì bị cắt.
+
+    Cắt CHỦ ĐỘNG bằng `-t <độ dài video>` (ESC-G2-1 Q5). Chỉ dùng `-shortest` thì kết quả phụ thuộc
+    phiên bản ffmpeg: trong image Docker (Lavf59 = ffmpeg 5.1) stream audio dài hơn video 0,04 s ở 480p
+    và 0,15-0,19 s ở 720p; concat sau đó lấp khoảng hở bằng cách nhân đôi khung hình, nên file 720p
+    dài hơn tổng các cảnh 0,84-0,89 s. `-shortest` vẫn giữ làm lưới an toàn."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    video_s = probe_duration(video)
     _ffmpeg(
         "-i", str(video), "-i", str(audio),
         "-filter_complex", "[1:a]apad[a]",
         "-map", "0:v:0", "-map", "[a]",
         "-c:v", "copy", "-c:a", cfg.AUDIO_CODEC, "-b:a", cfg.AUDIO_BITRATE,
-        "-shortest", "-movflags", "+faststart", str(out),
+        "-t", f"{video_s:.3f}", "-shortest", "-movflags", "+faststart", str(out),
     )
     return out
 
