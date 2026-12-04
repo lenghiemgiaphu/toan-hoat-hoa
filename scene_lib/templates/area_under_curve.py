@@ -1,14 +1,15 @@
 """AreaUnderCurve: diện tích dưới đường cong bằng tổng các hình chữ nhật mỏng rồi tích phân.
 
 Signature:
-    AreaUnderCurve(func=lambda x: x**2, expr_tex="y=x^2", a=0.0, b=3.0, x_max=4.0, y_max=10.0,
-                   x_plot_end=3.1, ns=(6, 12, 24), exact_tex=r"\\int_0^3 x^2\\,dx=9", duration=12.0)
+    AreaUnderCurve(expr="x^2", a=0.0, b=3.0, x_max=4.0, y_max=10.0, x_plot_end=3.1,
+                   ns=(6, 12, 24), duration=12.0)
 
 usage_rules:
-    - func là hàm một biến, không âm trên [a, b]; func(x) <= y_max với mọi x trong [0, x_plot_end].
-    - Đồ thị nằm nửa trái (trục bắt đầu từ 0); tổng hình chữ nhật S_n và kết quả chính xác ở nửa phải.
-    - expr_tex và exact_tex là toán thuần (MathTex), không chứa chữ tiếng Việt.
-    - ns tối đa 3 giá trị tăng dần, n <= 40 để render nhanh.
+    - expr là CHUỖI biểu thức theo biến x, ví dụ "x^2", "sqrt(x)+1", "0.5*x+1", "2*sin(x)+3"; chỉ dùng số, x, + - * / ^, ngoặc tròn, các hàm sin cos tan sqrt exp ln abs và hằng pi, e; phép nhân phải viết dấu * (không viết "2x"); không dùng ** hay dấu phẩy.
+    - Hàm phải hữu hạn và nằm trong [0, y_max] với mọi x trong [0, x_plot_end]; cần 0 <= a < b <= x_plot_end <= x_max (các số tối đa 20).
+    - Công thức hiện trên màn hình (nhãn đồ thị, tích phân) tự sinh từ expr; không có tham số công thức riêng. Giá trị sau dấu xấp xỉ là số tính bằng số, làm tròn hai chữ số thập phân.
+    - Đồ thị nằm nửa trái (trục bắt đầu từ 0); tổng hình chữ nhật S_n và kết quả tích phân ở nửa phải.
+    - ns tối đa 3 giá trị nguyên tăng dần, mỗi n <= 40 để render nhanh.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from manim import Axes, Create, FadeIn, FadeOut, MathTex, Write
 
 from pipeline import config as cfg
 from pipeline.scene_lib.base import VnScene, place_right
+from pipeline.scene_lib.curve_params import check_area_params
 from pipeline.scene_lib.geometry import region_center, region_size
 
 
@@ -69,15 +71,19 @@ def make_area(ag: AxesGraph, a: float, b: float, opacity: float = 0.45):
 
 
 class AreaUnderCurve(VnScene):
-    def __init__(self, func=None, expr_tex: str = "y=x^2", a: float = 0.0, b: float = 3.0,
+    def __init__(self, expr: str = "x^2", a: float = 0.0, b: float = 3.0,
                  x_max: float = 4.0, y_max: float = 10.0, x_plot_end: float = 3.1,
-                 ns=(6, 12, 24), exact_tex: str = r"\int_0^3 x^2\,dx=9", **kwargs):
+                 ns=(6, 12, 24), **kwargs):
+        # ADR-029: expr là chuỗi, được kiểm và biên dịch bằng bộ đánh giá an toàn TRƯỚC khi dựng cảnh.
+        spec = check_area_params(expr, a, b, x_max, y_max, x_plot_end, ns)
         kwargs.setdefault("duration", 12.0)
         super().__init__(**kwargs)
-        self.func = func or (lambda x: x ** 2)
-        self.expr_tex, self.a, self.b = expr_tex, a, b
-        self.x_max, self.y_max, self.x_plot_end = x_max, y_max, x_plot_end
-        self.ns, self.exact_tex = tuple(ns), exact_tex
+        self.spec = spec
+        self.func = spec.func
+        self.expr_tex, self.exact_tex = spec.expr_tex, spec.integral_tex   # cùng một cây AST với hàm được vẽ
+        self.a, self.b = spec.a, spec.b
+        self.x_max, self.y_max, self.x_plot_end = spec.x_max, spec.y_max, spec.x_plot_end
+        self.ns = spec.ns
 
     def construct(self):
         self.title("Diện tích dưới đường cong")

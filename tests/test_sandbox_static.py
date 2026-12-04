@@ -276,7 +276,9 @@ def test_ast09_in_python_strings_and_folded_concatenation():
     assert "AST-09" in rules(check_code(body(r'x = MathTex(r"\input{a}")'), "Scene_1"))
     assert "AST-09" in rules(check_code(body(r'x = MathTex("\\in" + "put{a}")'), "Scene_1"))
     assert "AST-09" in rules(check_code(body(r'x = MathTex(f"\\input{{{1}}}")'), "Scene_1"))
-    assert "AST-09" in rules(check_code(body(r'x = self.vn("\openout1=x")'), "Scene_1"))   # mọi hằng chuỗi, không chỉ Tex
+    # mã sinh ra chứa "\\openout1=x" (hai dấu gạch chéo ngược, giá trị chuỗi là \openout1=x); viết "\o" đơn sẽ
+    # gây DeprecationWarning "invalid escape sequence" ở ast.parse
+    assert "AST-09" in rules(check_code(body(r'x = self.vn("\\openout1=x")'), "Scene_1"))   # mọi hằng chuỗi, không chỉ Tex
     assert check_code(body(r'x = MathTex(r"\frac{1}{2}", rf"x={3}")'), "Scene_1").ok
 
 

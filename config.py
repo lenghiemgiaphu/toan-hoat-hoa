@@ -124,3 +124,57 @@ DEV_PROMPTS_PATH = Path(os.environ.get("DEV_PROMPTS_PATH", PACKAGE_DIR.parent / 
 SANDBOX_MAX_CODE_LINES = 250
 SANDBOX_MAX_CODE_BYTES = 12 * 1024
 AUDIO_GATE_MAX_REPLANS = 1       # §C bước 2: hỏi lại Planner đúng 1 lần vì thời lượng (nằm trong PLANNER_MAX_CALLS)
+
+# =====================================================================
+# G2 phiên 2 (ADR-029, ADR-030)
+# =====================================================================
+
+# ---- Bộ đánh giá biểu thức an toàn (ADR-029). Giới hạn áp TRƯỚC khi phân tích cú pháp ----
+EXPR_MAX_CHARS = 120             # độ dài chuỗi tối đa (kiểm trước mọi thao tác khác)
+EXPR_MAX_TOKENS = 60             # số token tối đa (số, tên, toán tử, ngoặc)
+EXPR_MAX_PAREN_DEPTH = 8         # độ sâu ngoặc lồng tối đa (đếm trước khi ast.parse)
+EXPR_MAX_AST_DEPTH = 24          # độ sâu cây AST tối đa, kiểm sau khi phân tích
+EXPR_MAX_EXPONENT = 12.0         # |số mũ| tối đa của phép ^ (kiểm tĩnh với số mũ hằng, kiểm lúc tính với số mũ có x)
+EXPR_MAX_INT_DIGITS = 7          # tối đa 7 chữ số phần nguyên của một hằng số (< 10^7)
+EXPR_MAX_DECIMALS = 6            # tối đa 6 chữ số thập phân của một hằng số
+EXPR_CHECK_SAMPLES = 400         # số khoảng chia khi kiểm hàm trên x_range (401 điểm, gồm cả hai đầu mút)
+EXPR_Y_TOLERANCE = 1e-9          # dung sai khi so giá trị hàm với y_range
+EXPR_INTEGRAL_STEPS = 2000       # số bước (chẵn) của công thức Simpson cho giá trị tích phân hiển thị
+CURVE_MAX_SPAN = 20.0            # x_range / y_range không rộng quá 20 đơn vị (usage_rules của GraphFunction)
+AREA_MAX_RECTS = 40              # n tối đa của tổng hình chữ nhật (usage_rules của AreaUnderCurve)
+AREA_MAX_NS = 3                  # tối đa 3 giá trị n
+GRAPH_MAX_POINTS = 4             # tối đa 4 điểm đánh dấu (usage_rules của GraphFunction)
+
+# ---- Chạy mã LLM trong container riêng (ADR-030). Giá trị tài nguyên là TẠM, chưa đo trên máy thật ----
+SANDBOX_IMAGE = os.environ.get("SANDBOX_IMAGE", "toan-pipeline")
+SANDBOX_USER = "10001:10001"           # người dùng không đặc quyền trong container
+SANDBOX_MEMORY_MB = 2048               # TẠM: đo đỉnh RAM thật rồi chỉnh (memory-swap đặt bằng đúng giá trị này)
+SANDBOX_PIDS_LIMIT = 512               # TẠM: đếm cả luồng (thread); ffmpeg/numpy mở nhiều luồng
+SANDBOX_CPUS = 2.0
+SANDBOX_FSIZE_BYTES = 512 * 1024 * 1024  # ulimit fsize: chặn một tệp phình vô hạn (tổng dung lượng thư mục vẫn chưa chặn)
+SANDBOX_TMPFS_MB = 512
+SANDBOX_TIMEOUT_S = 300.0              # TẠM: thời gian tối đa một lần render cảnh trong container
+SANDBOX_LABEL = "toan-sandbox"         # nhãn để dọn container mồ côi
+SANDBOX_WORKDIR = "/work"              # thư mục tạm DUY NHẤT được mount vào container
+# REPLY ESC-G2-3 câu 5: openin_any=p làm hỏng MathTex (TeX từ chối đọc tệp .tex tuyệt đối do Manim truyền vào; log
+# test_isolation.log: "Not reading from /work/media/Tex/....tex"), openin_any=a cho 3/3 render đạt. Giữ openout_any=p.
+# Lớp bảo vệ còn lại: bộ lọc token TeX tĩnh (sandbox.tex_violations) + container không mạng, không khóa, chỉ thấy /work.
+SANDBOX_TEX_OPENIN = "a"
+SANDBOX_TEX_OPENOUT = "p"
+SANDBOX_OUTPUT_TAIL_BYTES = 64 * 1024  # chỉ giữ phần đuôi stdout/stderr của container
+SANDBOX_MAX_VIDEO_BYTES = 200 * 1024 * 1024  # video đầu ra lớn hơn mức này bị từ chối
+SANDBOX_MAX_RESULT_BYTES = 256 * 1024  # result.json lớn hơn mức này bị từ chối
+
+# =====================================================================
+# G2 phiên 3 (REPLY ESC-G2-3)
+# =====================================================================
+# ---- Khởi chạy container qua Docker Engine API (phương án B, chỉ thư viện chuẩn). CHƯA KIỂM CHỨNG ----
+DOCKER_SOCKET = os.environ.get("DOCKER_SOCKET", "/var/run/docker.sock")
+SANDBOX_API_TIMEOUT_S = 30.0           # hạn cho mỗi yêu cầu API ngắn (create, start, kill, remove, inspect)
+SANDBOX_LOG_MAX_SIZE = "1m"            # json-file max-size: chặn log của container phình trên đĩa máy chủ
+SANDBOX_LOG_READ_LIMIT = 2 * 1024 * 1024  # đọc tối đa chừng này byte log khi lấy stdout/stderr
+
+# ---- Đề xuất giá trị tài nguyên từ số đo (CHỈ LÀ ĐỀ XUẤT; dựa trên cảnh demo nhẹ, đo lại với 30 đề dev) ----
+SUGGEST_MEM_FACTOR, SUGGEST_MIN_MEMORY_MB, SUGGEST_MEM_STEP_MB = 2.0, 1024, 256
+SUGGEST_PIDS_FACTOR, SUGGEST_MIN_PIDS, SUGGEST_PIDS_STEP = 3.0, 128, 64
+SUGGEST_TIMEOUT_FACTOR, SUGGEST_MIN_TIMEOUT_S, SUGGEST_TIMEOUT_STEP_S = 5.0, 120, 30

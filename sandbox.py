@@ -2,7 +2,7 @@
 
 QUAN TRỌNG: allowlist AST KHÔNG phải ranh giới bảo mật; nó chỉ loại sớm và rẻ những mã sai hoặc nguy hiểm
 để vòng Repair sửa. Ranh giới thật là tiến trình con có timeout, giới hạn RAM, thư mục tạm, môi trường đã
-lọc khóa, TeX `openin_any=p`/`openout_any=p`, trong container Docker (phần chạy tiến trình con: chưa làm
+lọc khóa, TeX `openout_any=p` (`openin_any=a`: xem config.SANDBOX_TEX_OPENIN), trong container Docker (xem sandbox_run.py; phần chạy tiến trình con: chưa làm
 ở phiên này). Thuần Python, không cần Manim.
 """
 from __future__ import annotations

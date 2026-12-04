@@ -143,3 +143,49 @@ def test_every_scene_can_be_created_with_duration_only(cls):
     """Mọi cảnh tạo được bằng cls(duration=T) (ADR-014)."""
     scene = cls(duration=7.5)
     assert scene.target_duration == 7.5
+
+
+# ---------------------------------------------------------------- ADR-029: hai mẫu dùng expr (chuỗi)
+from pipeline.scene_lib.curve_params import ParamError  # noqa: E402
+from pipeline.scene_lib.templates import AreaUnderCurve, GraphFunction  # noqa: E402
+
+CUSTOM_EXPR_CASES = [
+    ("area", AreaUnderCurve, dict(expr="sqrt(x)+1", a=0.0, b=3.0, x_max=4.0, y_max=4.0, x_plot_end=3.1, ns=(4, 8)),
+     r"y=\sqrt{x}+1"),
+    ("graph", GraphFunction, dict(expr="2*sin(x)", x_range=(-6, 6), y_range=(-3, 3), points=(0, 1.5, 3)),
+     r"y=2\sin\left(x\right)"),
+]
+
+
+@pytest.mark.parametrize("label,cls,params,tex", CUSTOM_EXPR_CASES, ids=[c[0] for c in CUSTOM_EXPR_CASES])
+def test_template_custom_expr_stays_inside_frame_and_label_comes_from_expr(label, cls, params, tex):
+    scene = dry_run(lambda: cls(skip_animations=True, **params))
+    scene.assert_in_frame()
+    assert scene.expr_tex == tex
+
+
+@pytest.mark.parametrize("label,cls,params,tex", CUSTOM_EXPR_CASES, ids=[c[0] for c in CUSTOM_EXPR_CASES])
+def test_template_custom_expr_renders_480p_and_matches_target_duration(label, cls, params, tex, tmp_path):
+    res = render_scene(functools.partial(cls, **params), "480p", tmp_path / "m", f"custom_{label}")
+    assert _dims(res.path) == (854, 480)
+    assert abs(media.probe_duration(res.path) - res.scene.target_duration) <= cfg.SYNC_TOLERANCE_S
+    assert not res.scene.drift, res.scene.drift
+
+
+@pytest.mark.parametrize("cls,params", [
+    (AreaUnderCurve, dict(expr="__import__('os')")),
+    (AreaUnderCurve, dict(expr="2x")),
+    (AreaUnderCurve, dict(expr="x^2", y_max=5.0)),
+    (GraphFunction, dict(expr="lambda x: x")),
+    (GraphFunction, dict(expr="1/x")),
+    (GraphFunction, dict(expr="x^2-1", points=(9,))),
+], ids=lambda x: x.__name__ if isinstance(x, type) else "case")
+def test_template_rejects_bad_params_before_building_the_scene(cls, params):
+    with pytest.raises(ParamError):
+        cls(**params)
+
+
+@pytest.mark.parametrize("cls", [AreaUnderCurve, GraphFunction], ids=lambda c: c.__name__)
+def test_template_no_longer_accepts_python_callable_func(cls):
+    with pytest.raises(TypeError):
+        cls(func=lambda x: x)
